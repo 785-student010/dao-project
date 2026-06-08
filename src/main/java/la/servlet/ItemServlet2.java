@@ -9,7 +9,6 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-
 import la.bean.ItemBean;
 import la.dao.DAOException;
 import la.dao.ItemDAO2;
@@ -20,9 +19,10 @@ public class ItemServlet2 extends HttpServlet {
 	protected void doGet(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
 		try {
+			//リクエストパラメーターの文字コード（エンコーディング）を設定 送られてきたもの servletが最初にやること
 			request.setCharacterEncoding("UTF-8");
 			// パラメータの解析
-			String action = request.getParameter("action");
+			String action = request.getParameter("action");//actionキーを呼び出す
 			// モデルのDAOを生成
 			ItemDAO2 dao = new ItemDAO2();
 			// パラメータなしの場合は全レコード表示
@@ -58,12 +58,46 @@ public class ItemServlet2 extends HttpServlet {
 			}
 			// searchは検索
 			else if (action.equals("search")) {
-				int price = Integer.parseInt(request.getParameter("price"));
-				List<ItemBean>list = dao.findByPrice(price);
-				// Listをリクエストスコープに入れてJSPへフォーワードする
-				request.setAttribute("items", list);
-				gotoPage(request, response, "/showItem2.jsp");
+				int minPrice = 0;
+				int maxPrice = 0;
+				String name1 = request.getParameter("name1");
+				//minPriceがnull（空欄）じゃなかったら
+				try {
+					if (!request.getParameter("minPrice").equals("")) {
+					//そのままminPriceで表示
+						minPrice = Integer.parseInt(request.getParameter("minPrice"));
+					//空欄だったら
+					} else {
+					//空欄(null)のままではなく０を入れる
+						minPrice = 0;
+					} 
+					//maxPriceがnull（空欄）じゃなかったら
+					if (!request.getParameter("maxPrice").equals("")) {
+					//そのままmaxPriceで表示
+						maxPrice = Integer.parseInt(request.getParameter("maxPrice"));
+					//空欄だったら
+					} else {
+					//空欄(null)のままではなく０を入れる
+						maxPrice = 0;
+					}
+				} catch (NumberFormatException e) {
+					e.printStackTrace();}
+				
+				//name1が入っていないときはfindByPriceにいってほしい
+				if(name1 == null) {
+					List<ItemBean>list = dao.findByPrice(minPrice,maxPrice);
+					request.setAttribute("items", list);
+					gotoPage(request, response, "/showItem2.jsp");
+					
+				//それ以外（name1が入っているとき）はfindByNameにいってほしい
+				} else {
+					List<ItemBean>list = dao.findByName(name1);
+					request.setAttribute("items", list);
+					gotoPage(request, response, "/showItem2.jsp");
+				}
 			}
+
+
 			// deleteは削除
 			else if (action.equals("delete")) {
 				int code = Integer.parseInt(request.getParameter("code"));
@@ -91,6 +125,6 @@ public class ItemServlet2 extends HttpServlet {
 	}
 	protected void doPost(HttpServletRequest request,
 			HttpServletResponse response) throws ServletException, IOException {
-		doGet(request, response);
+		doGet(request, response);//doGedの呼び出し
 	}
 }

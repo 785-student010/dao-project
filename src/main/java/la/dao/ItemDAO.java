@@ -26,7 +26,7 @@ public class ItemDAO {
 		}
 	}
 
-	public List<ItemBean> findAll() throws DAOException {
+	public List<ItemBean> findAll() throws DAOException {//DAOExceptionというエラーが発生する
 		// SQL文の作成
 		String sql = "SELECT * FROM item";
 		
@@ -37,12 +37,12 @@ public class ItemDAO {
 			 // SQLの実行
 			 ResultSet rs = st.executeQuery();) {
 			// 結果の取得
-			List<ItemBean> list = new ArrayList<ItemBean>();
+			List<ItemBean> list = new ArrayList<ItemBean>();//ArrayListはインターフェイスを具体的に実装しているクラス
 			while (rs.next()) {
 				int code = rs.getInt("code");
 				String name = rs.getString("name");
 				int price = rs.getInt("price");
-				ItemBean bean = new ItemBean(code, name, price);
+				ItemBean bean = new ItemBean(code, name, price);//一行分を格納するbean
 				list.add(bean);
 			}
 			// 商品一覧をListとして返す
