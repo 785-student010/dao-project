@@ -6,6 +6,7 @@ public class ItemBean implements Serializable {
 	private int code;
 	private String name;
 	private int price;
+	
 
 	public ItemBean(int code, String name, int price) {
 		this.code = code;
@@ -24,6 +25,7 @@ public class ItemBean implements Serializable {
 	public void setCode(int code) {
 		this.code = code;
 	}
+	
 
 	public String getName() {
 		return name;

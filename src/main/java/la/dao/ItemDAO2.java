@@ -192,6 +192,37 @@ public class ItemDAO2 {
 				throw new DAOException("レコードの操作に失敗しました。");
 			}
 			}
+	
+//	public List<ItemBean> findByPriceAndName(int minPrice, int maxPrice, String name1) throws DAOException {
+//		// SQL文の作成
+//		String sql = null; //初期化
+//		
+//		if(name1 != null && name1.isEmpty() && (minPrice != 0 || maxPrice != 0)) {
+//			 list = dao.findByPriceAndName(name1, minPrice, maxPrice);
+//		}
+//		}
+//		
+//		
+
+	
+//	public List<ItemBean> findAndSort(int minPrice, int maxPrice, String name1, String sort) throws DAOException {
+//		// SQL文の作成
+//		String sql = null; //初期化
+//
+//		//minPriceになにも入っていない（＝maxPriceには入っている)とき
+//		if (minPrice == 0) {
+//			//そのままmaxPrice以下を表示する
+//			sql = "SELECT * FROM item WHERE price <= ?";
+//			//maxPriceになにも入っていない（＝minPriceには入っている)とき
+//		} else if (maxPrice == 0) {
+//			//そのままminPrice以上を表示する
+//			sql = "SELECT * FROM item WHERE price >= ?";
+//			//それ以外（minもmaxも値が入っている）とき
+//		} else {
+//			sql = "SELECT * FROM item WHERE price >= ? and price <= ?";
+//		}	
+//		
+//	}
 
 	public int deleteByPrimaryKey(int key) throws DAOException {
 		// SQL文の作成
@@ -203,6 +234,26 @@ public class ItemDAO2 {
 				PreparedStatement st = con.prepareStatement(sql);) {
 			// 主キーの指定
 			st.setInt(1, key);
+			// SQLの実行
+			int rows = st.executeUpdate();
+			return rows;
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new DAOException("レコードの操作に失敗しました。");
+		}
+	}
+	
+	public int updatePrice(int code1, int price1) throws DAOException {
+		// SQL文の作成
+		String sql = "UPDATE item SET price = ? WHERE code = ?";
+
+		try (// データベースへの接続
+				Connection con = DriverManager.getConnection(url, user, pass);
+				// PreparedStatementオブジェクトの取得
+				PreparedStatement st = con.prepareStatement(sql);) {
+			// 商品名と値段の指定
+			st.setInt(2, code1);
+			st.setInt(1, price1);
 			// SQLの実行
 			int rows = st.executeUpdate();
 			return rows;

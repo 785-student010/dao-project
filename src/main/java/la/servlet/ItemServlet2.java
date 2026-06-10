@@ -83,8 +83,12 @@ public class ItemServlet2 extends HttpServlet {
 				} catch (NumberFormatException e) {
 					e.printStackTrace();}
 				
+				request.setAttribute("name1", name1);
+				request.setAttribute("minPrice", minPrice);
+				request.setAttribute("maxPrice", maxPrice);
+				
 				//name1が入っていないときはfindByPriceにいってほしい
-				if(name1 == null) {
+				if(name1 == null || name1.isEmpty()) {
 					List<ItemBean>list = dao.findByPrice(minPrice,maxPrice);
 					request.setAttribute("items", list);
 					gotoPage(request, response, "/showItem2.jsp");
@@ -95,18 +99,36 @@ public class ItemServlet2 extends HttpServlet {
 					request.setAttribute("items", list);
 					gotoPage(request, response, "/showItem2.jsp");
 				}
-			}
-
+			} 
+			
+			
 
 			// deleteは削除
 			else if (action.equals("delete")) {
+				//リクエストパラメーターの取得
 				int code = Integer.parseInt(request.getParameter("code"));
+				//dao.deleteByPrimaryKey(code)
 				dao.deleteByPrimaryKey(code);
 				// 削除後、全レコード表示
 				List<ItemBean> list = dao.findAll();
 				// Listをリクエストスコープに入れてJSPへフォーワードする
 				request.setAttribute("items", list);
 				gotoPage(request, response, "/showItem2.jsp");
+			} 
+			
+			
+			else if (action.equals("update")) {
+				//リクエストパラメーターの取得
+				int price1 = Integer.parseInt(request.getParameter("price1"));
+				int code1 = Integer.parseInt(request.getParameter("code1"));
+				
+				dao.updatePrice(code1, price1);
+				// 修正後、全レコード表示
+				List<ItemBean> list = dao.findAll();
+				// Listをリクエストスコープに入れてJSPへフォーワードする
+				request.setAttribute("items", list);
+				gotoPage(request, response, "/showItem2.jsp");
+				
 			} else {
 				request.setAttribute("message", "正しく操作してください。");
 				gotoPage(request, response, "/errInternal.jsp");
@@ -116,6 +138,8 @@ public class ItemServlet2 extends HttpServlet {
 			request.setAttribute("message", "内部エラーが発生しました。");
 			gotoPage(request, response, "/errInternal.jsp");
 		}
+		
+		
 	}
 	private void gotoPage(HttpServletRequest request,
 			HttpServletResponse response, String page) throws ServletException,
